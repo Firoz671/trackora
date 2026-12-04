@@ -37,6 +37,12 @@ export function hasEverReachedStatus(
   )
 }
 
+export function getOfferCount(applications: Application[]): number {
+  return applications.filter((application) =>
+    hasEverReachedStatus(application, "offer"),
+  ).length
+}
+
 export function getDashboardMetrics(
   applications: Application[],
   interviews: Interview[],
@@ -52,9 +58,7 @@ export function getDashboardMetrics(
     upcomingInterviews: interviews.filter((interview) =>
       isUpcoming(interview.scheduledAt, interview.outcome, now),
     ).length,
-    offers: applications.filter((application) =>
-      hasEverReachedStatus(application, "offer"),
-    ).length,
+    offers: getOfferCount(applications),
   }
 }
 

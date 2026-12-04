@@ -349,7 +349,7 @@ export function SettingsView() {
                       clearData()
                       toast.success("Workspace cleared", {
                         description:
-                          "Sample data has been removed and will not be restored.",
+                          "Applications and interviews were removed. Your profile and theme were kept.",
                       })
                     }}
                   />

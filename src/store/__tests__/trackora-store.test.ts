@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest"
 import type { StateStorage } from "zustand/middleware"
 
+import { STORAGE_VERSION } from "@/lib/constants"
+import { STORAGE_WRITE_WARNING } from "@/lib/storage"
 import { createTrackoraStore } from "@/store/trackora-store"
 
 function createMemoryStorage() {
@@ -17,6 +19,30 @@ function createMemoryStorage() {
   }
 
   return { storage, values }
+}
+
+function createFailingStorage() {
+  const values = new Map<string, string>()
+  let failing = true
+
+  const storage: StateStorage = {
+    getItem: (name) => values.get(name) ?? null,
+    setItem: (name, value) => {
+      if (failing) throw new Error("quota exceeded")
+      values.set(name, value)
+    },
+    removeItem: (name) => {
+      values.delete(name)
+    },
+  }
+
+  return {
+    storage,
+    values,
+    setFailing: (value: boolean) => {
+      failing = value
+    },
+  }
 }
 
 describe("Trackora store lifecycle", () => {
@@ -45,12 +71,13 @@ describe("Trackora store lifecycle", () => {
     expect(store.getState().lastMutationAt).toBe(lastMutationAt)
   })
 
-  it("clears the workspace, keeps the theme, and does not reseed on restart", async () => {
+  it("clears the workspace, keeps profile and theme, and does not reseed on restart", async () => {
     const { storage } = createMemoryStorage()
     const name = "trackora-test-clear"
     const store = createTrackoraStore(name, storage)
 
     store.getState().initializeFirstRun()
+    store.getState().updateProfile({ name: "Sam Rivera" })
     store.getState().updatePreferences({ theme: "dark" })
     store.getState().clearData()
 
@@ -59,7 +86,7 @@ describe("Trackora store lifecycle", () => {
     expect(cleared.interviews).toHaveLength(0)
     expect(cleared.initialized).toBe(true)
     expect(cleared.isDemoData).toBe(false)
-    expect(cleared.profile.name).toBe("")
+    expect(cleared.profile.name).toBe("Sam Rivera")
     expect(cleared.preferences.theme).toBe("dark")
 
     const nextLaunch = createTrackoraStore(name, storage)
@@ -68,6 +95,8 @@ describe("Trackora store lifecycle", () => {
     expect(nextLaunch.getState().initialized).toBe(true)
     expect(nextLaunch.getState().applications).toHaveLength(0)
     expect(nextLaunch.getState().isDemoData).toBe(false)
+    expect(nextLaunch.getState().profile.name).toBe("Sam Rivera")
+    expect(nextLaunch.getState().preferences.theme).toBe("dark")
 
     // Mirrors StoreHydrator: only an uninitialized store is seeded.
     if (!nextLaunch.getState().initialized) {
@@ -121,5 +150,86 @@ describe("Trackora store lifecycle", () => {
     expect(restored.isDemoData).toBe(true)
     // The hydrator, not persistence, owns this transient flag.
     expect(restored.hasHydrated).toBe(false)
+  })
+})
+
+describe("persistence recovery", () => {
+  it("keeps corrupt JSON, backs it up, and reports the recovery error", async () => {
+    const name = "trackora-test-corrupt-store"
+    const { storage, values } = createMemoryStorage()
+    const corrupt = "{not valid json"
+    values.set(name, corrupt)
+
+    const store = createTrackoraStore(name, storage)
+    await store.persist.rehydrate()
+
+    const state = store.getState()
+    expect(state.storageError).toMatch(/not valid JSON/)
+    expect(state.applications).toHaveLength(0)
+    expect(state.initialized).toBe(false)
+    expect(storage.getItem(name)).toBe(corrupt)
+    expect(storage.getItem(`${name}.backup`)).toBe(corrupt)
+  })
+
+  it("keeps data with the wrong shape and reports a recovery error", async () => {
+    const name = "trackora-test-wrong-shape-store"
+    const { storage, values } = createMemoryStorage()
+    const raw = JSON.stringify({
+      state: { applications: "not-an-array" },
+      version: STORAGE_VERSION,
+    })
+    values.set(name, raw)
+
+    const store = createTrackoraStore(name, storage)
+    await store.persist.rehydrate()
+
+    const state = store.getState()
+    expect(state.storageError).toMatch(/expected shape/)
+    expect(state.applications).toHaveLength(0)
+    expect(state.initialized).toBe(false)
+    expect(storage.getItem(name)).toBe(raw)
+    expect(storage.getItem(`${name}.backup`)).toBe(raw)
+  })
+
+  it("refuses newer storage, backs it up, and does not seed over it", async () => {
+    const name = "trackora-test-newer-store"
+    const { storage, values } = createMemoryStorage()
+    const raw = JSON.stringify({
+      state: { applications: [] },
+      version: STORAGE_VERSION + 1,
+    })
+    values.set(name, raw)
+
+    const store = createTrackoraStore(name, storage)
+    await store.persist.rehydrate()
+
+    const state = store.getState()
+    expect(state.storageError).toMatch(/newer version/)
+    expect(state.applications).toHaveLength(0)
+    expect(state.initialized).toBe(false)
+    expect(storage.getItem(name)).toBe(raw)
+    expect(storage.getItem(`${name}.backup`)).toBe(raw)
+  })
+})
+
+describe("storage write warnings", () => {
+  it("warns when writes fail and clears the warning after a successful write", async () => {
+    const name = "trackora-test-write-failure"
+    const { storage, setFailing } = createFailingStorage()
+    const store = createTrackoraStore(name, storage)
+
+    store.getState().initializeFirstRun()
+    expect(store.getState().storageWarning).toBe(STORAGE_WRITE_WARNING)
+
+    store.getState().updateProfile({ name: "Sam Rivera" })
+    expect(store.getState().storageWarning).toBe(STORAGE_WRITE_WARNING)
+
+    setFailing(false)
+    store.getState().updateProfile({ name: "Sam Rivera" })
+    expect(store.getState().storageWarning).toBeNull()
+
+    const nextLaunch = createTrackoraStore(name, storage)
+    await nextLaunch.persist.rehydrate()
+    expect(nextLaunch.getState().profile.name).toBe("Sam Rivera")
   })
 })

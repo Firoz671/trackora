@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest"
 import {
   buildDashboardData,
   getDashboardMetrics,
+  getOfferCount,
+  getPipelineCounts,
   getRecentApplications,
   getStatusDistribution,
   getUpcomingInterviews,
@@ -14,6 +16,7 @@ import {
   selectApplicationById,
   selectDashboardData,
   selectInterviewsForApplication,
+  selectOfferCount,
 } from "@/store/selectors"
 import { APPLICATION_STATUSES } from "@/types/domain"
 
@@ -119,6 +122,41 @@ describe("dashboard aggregation", () => {
     expect(hasEverReachedStatus(rejected!, "screening")).toBe(true)
     expect(hasEverReachedStatus(rejected!, "offer")).toBe(false)
     expect(hasEverReachedStatus(offer!, "offer")).toBe(true)
+  })
+
+  it("counts an offer that was reached before a later rejection", () => {
+    const base = demo.applications[0]!
+    const offerThenRejected = {
+      ...base,
+      status: "rejected" as const,
+      statusHistory: [
+        {
+          status: "applied" as const,
+          changedAt: "2026-10-01T09:00:00.000Z",
+          note: null,
+        },
+        {
+          status: "offer" as const,
+          changedAt: "2026-10-20T09:00:00.000Z",
+          note: null,
+        },
+        {
+          status: "rejected" as const,
+          changedAt: "2026-11-01T09:00:00.000Z",
+          note: null,
+        },
+      ],
+    }
+    const applications = [offerThenRejected]
+
+    expect(hasEverReachedStatus(offerThenRejected, "offer")).toBe(true)
+    expect(getOfferCount(applications)).toBe(1)
+    expect(getDashboardMetrics(applications, [], NOW).offers).toBe(1)
+    expect(selectOfferCount({ applications })).toBe(1)
+
+    const pipeline = getPipelineCounts(applications)
+    expect(pipeline.find((entry) => entry.status === "offer")?.count).toBe(0)
+    expect(pipeline.find((entry) => entry.status === "rejected")?.count).toBe(1)
   })
 
   it("exposes the same data through store selectors", () => {

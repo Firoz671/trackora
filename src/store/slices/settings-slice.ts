@@ -72,7 +72,6 @@ export const createSettingsSlice: StateCreator<
     set({
       applications: [],
       interviews: [],
-      profile: { ...DEFAULT_PROFILE },
       initialized: true,
       isDemoData: false,
       lastMutationAt: Date.now(),

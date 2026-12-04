@@ -69,8 +69,23 @@ describe("pre-paint theme script", () => {
     expect(document.documentElement.style.colorScheme).toBe("dark")
   })
 
-  it("falls back to light when storage contains invalid JSON", () => {
+  it("falls back to the system preference when storage contains invalid JSON", () => {
     mockMatchMedia(true)
+    window.localStorage.setItem(STORAGE_KEY, "{invalid")
+
+    window.eval(themeInitScript)
+
+    expect(document.documentElement.classList.contains("dark")).toBe(true)
+    expect(document.documentElement.style.colorScheme).toBe("dark")
+  })
+
+  it("falls back to light when storage and the system preference both fail", () => {
+    Object.defineProperty(window, "matchMedia", {
+      writable: true,
+      value: vi.fn().mockImplementation(() => {
+        throw new Error("matchMedia blocked")
+      }),
+    })
     window.localStorage.setItem(STORAGE_KEY, "{invalid")
 
     window.eval(themeInitScript)

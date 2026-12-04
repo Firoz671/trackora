@@ -20,13 +20,29 @@ export interface PersistedTrackoraState {
   isDemoData: boolean
 }
 
+export class InvalidPersistedStateError extends Error {
+  constructor(message = "Saved workspace could not be validated.") {
+    super(message)
+    this.name = "InvalidPersistedStateError"
+  }
+}
+
+export class UnsupportedStorageVersionError extends Error {
+  constructor() {
+    super("This workspace was saved by a newer version of Trackora.")
+    this.name = "UnsupportedStorageVersionError"
+  }
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value)
 }
 
 function withDefaults(input: unknown) {
   if (!isRecord(input)) {
-    throw new Error("Saved workspace is not a valid object.")
+    throw new InvalidPersistedStateError(
+      "Saved workspace is not a valid object.",
+    )
   }
 
   return {
@@ -55,7 +71,7 @@ export function normalizePersistedState(
   if (!parsed.success) {
     const firstIssue = parsed.error.issues[0]
     const path = firstIssue?.path.join(".") || "workspace"
-    throw new Error(
+    throw new InvalidPersistedStateError(
       firstIssue
         ? `Saved workspace could not be validated (${path}: ${firstIssue.message}).`
         : "Saved workspace could not be validated.",
@@ -70,9 +86,7 @@ export function migratePersistedState(
   fromVersion: number,
 ): PersistedTrackoraState {
   if (fromVersion > STORAGE_VERSION) {
-    throw new Error(
-      "This workspace was saved by a newer version of Trackora.",
-    )
+    throw new UnsupportedStorageVersionError()
   }
 
   // Version 1 is the initial schema. This branch is intentionally present so

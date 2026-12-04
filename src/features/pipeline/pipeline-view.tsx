@@ -20,11 +20,13 @@ import { useHydrated } from "@/hooks/use-hydrated"
 import { STATUS_META } from "@/lib/constants"
 import { getPipelineCounts } from "@/lib/dashboard"
 import { pluralize } from "@/lib/format"
+import { selectOfferCount } from "@/store/selectors"
 import { useTrackora } from "@/store/trackora-store"
 
 export function PipelineView() {
   const hydrated = useHydrated()
   const applications = useTrackora((state) => state.applications)
+  const offers = useTrackora((state) => selectOfferCount(state))
   const counts = getPipelineCounts(applications)
   const activeCount = counts
     .filter((entry) =>
@@ -33,7 +35,6 @@ export function PipelineView() {
       ),
     )
     .reduce((total, entry) => total + entry.count, 0)
-  const offers = counts.find((entry) => entry.status === "offer")?.count ?? 0
   const rejected = counts.find((entry) => entry.status === "rejected")?.count ?? 0
 
   if (!hydrated) {

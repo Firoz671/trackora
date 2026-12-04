@@ -1,5 +1,4 @@
-import { buildDashboardData } from "@/lib/dashboard"
-import { getUpcomingInterviews } from "@/lib/dashboard"
+import { buildDashboardData, getOfferCount, getUpcomingInterviews } from "@/lib/dashboard"
 import type {
   Application,
   Interview,
@@ -19,6 +18,12 @@ export function selectApplicationById(
   id: string,
 ): Application | undefined {
   return state.applications.find((application) => application.id === id)
+}
+
+export function selectOfferCount(
+  state: Pick<DashboardSource, "applications">,
+): number {
+  return getOfferCount(state.applications)
 }
 
 export function selectInterviewsForApplication(

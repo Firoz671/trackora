@@ -2,7 +2,8 @@
 
 import { useEffect, useRef } from "react"
 
-import { isLocalStorageAvailable } from "@/lib/storage"
+import { getLocalStorageAccess, safeGetItem } from "@/lib/storage"
+import { hydrateTrackoraStore } from "@/store/hydrate"
 import { useTrackora } from "@/store/trackora-store"
 
 /**
@@ -17,36 +18,11 @@ export function StoreHydrator() {
     if (started.current) return
     started.current = true
 
-    const hydrate = async () => {
-      const state = useTrackora.getState()
-
-      if (!isLocalStorageAvailable()) {
-        state.setStorageError(
-          "Browser storage is unavailable. Trackora will still work in this tab, but changes will not survive a reload.",
-        )
-        state.initializeFirstRun()
-        state.setHasHydrated(true)
-        return
-      }
-
-      try {
-        await useTrackora.persist.rehydrate()
-      } catch {
-        useTrackora
-          .getState()
-          .setStorageError(
-            "We couldn't restore your saved workspace. A backup was kept and a fresh demo workspace was prepared.",
-          )
-      }
-
-      const hydratedState = useTrackora.getState()
-      if (!hydratedState.initialized) {
-        hydratedState.initializeFirstRun()
-      }
-      useTrackora.getState().setHasHydrated(true)
-    }
-
-    void hydrate()
+    void hydrateTrackoraStore({
+      store: useTrackora,
+      read: safeGetItem,
+      ...getLocalStorageAccess(),
+    })
   }, [])
 
   return null
