@@ -12,6 +12,7 @@ import { MetricGrid } from "@/features/dashboard/metric-grid"
 import { PipelineSnapshot } from "@/features/dashboard/pipeline-snapshot"
 import { RecentApplicationsCard } from "@/features/dashboard/recent-applications-card"
 import { UpcomingInterviewsCard } from "@/features/dashboard/upcoming-interviews-card"
+import { AddApplicationDialog } from "@/components/layout/add-application-dialog"
 import { PageHeader } from "@/components/shared/page-header"
 import { Card, CardContent } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -88,13 +89,16 @@ export function DashboardView() {
             : "Here is the shape of your search right now — the roles moving, the conversations ahead, and what needs your attention."
         }
         actions={
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-medium text-muted-foreground shadow-xs">
-            <CalendarDaysIcon
-              aria-hidden="true"
-              className="size-3.5 text-primary"
-            />
-            {format(now, "EEEE, MMMM d")}
-          </span>
+          <>
+            <AddApplicationDialog />
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-medium text-muted-foreground shadow-xs">
+              <CalendarDaysIcon
+                aria-hidden="true"
+                className="size-3.5 text-primary"
+              />
+              {format(now, "EEEE, MMMM d")}
+            </span>
+          </>
         }
       />
 

@@ -1,13 +1,19 @@
 import type { Metadata } from "next"
+import { Suspense } from "react"
 
+import { PageSkeleton } from "@/components/shared/page-skeleton"
 import { ApplicationsView } from "@/features/applications/applications-view"
 
 export const metadata: Metadata = {
   title: "Applications",
   description:
-    "A preview of every role tracked in Trackora. The full applications workspace arrives in Phase III.",
+    "Search, filter, and manage every role tracked in Trackora, with a complete detail view for each application.",
 }
 
 export default function ApplicationsPage() {
-  return <ApplicationsView />
+  return (
+    <Suspense fallback={<PageSkeleton cards={2} blocks={1} />}>
+      <ApplicationsView />
+    </Suspense>
+  )
 }

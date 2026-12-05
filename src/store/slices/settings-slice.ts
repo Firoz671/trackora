@@ -1,5 +1,6 @@
 import type { StateCreator } from "zustand"
 
+import { systemClock, type Clock } from "@/lib/clock"
 import {
   DEFAULT_PREFERENCES,
   DEFAULT_PROFILE,
@@ -24,87 +25,86 @@ export interface SettingsSlice {
   dismissDemoBanner: () => void
 }
 
-export const createSettingsSlice: StateCreator<
-  TrackoraState,
-  [],
-  [],
-  SettingsSlice
-> = (set, get) => ({
-  profile: { ...DEFAULT_PROFILE },
-  preferences: { ...DEFAULT_PREFERENCES },
-  initialized: false,
-  isDemoData: false,
+export function createSettingsSlice(
+  clock: Clock = systemClock,
+): StateCreator<TrackoraState, [], [], SettingsSlice> {
+  return (set, get) => ({
+    profile: { ...DEFAULT_PROFILE },
+    preferences: { ...DEFAULT_PREFERENCES },
+    initialized: false,
+    isDemoData: false,
 
-  initializeFirstRun: () => {
-    if (get().initialized) return
+    initializeFirstRun: () => {
+      if (get().initialized) return
 
-    const demo = createDemoData(new Date())
-    set({
-      applications: demo.applications,
-      interviews: demo.interviews,
-      profile: demo.profile,
-      preferences: demo.preferences,
-      initialized: true,
-      isDemoData: true,
-      lastMutationAt: Date.now(),
-    })
-  },
+      const demo = createDemoData(clock())
+      set({
+        applications: demo.applications,
+        interviews: demo.interviews,
+        profile: demo.profile,
+        preferences: demo.preferences,
+        initialized: true,
+        isDemoData: true,
+        lastMutationAt: clock().getTime(),
+      })
+    },
 
-  loadDemoData: () => {
-    const demo = createDemoData(new Date())
-    const current = get()
+    loadDemoData: () => {
+      const demo = createDemoData(clock())
+      const current = get()
 
-    set({
-      applications: demo.applications,
-      interviews: demo.interviews,
-      profile: { ...demo.profile },
-      preferences: {
-        ...current.preferences,
-        demoBannerDismissed: false,
-      },
-      initialized: true,
-      isDemoData: true,
-      lastMutationAt: Date.now(),
-    })
-  },
+      set({
+        applications: demo.applications,
+        interviews: demo.interviews,
+        profile: { ...demo.profile },
+        preferences: {
+          ...current.preferences,
+          demoBannerDismissed: false,
+        },
+        initialized: true,
+        isDemoData: true,
+        lastMutationAt: clock().getTime(),
+      })
+    },
 
-  clearData: () => {
-    set({
-      applications: [],
-      interviews: [],
-      initialized: true,
-      isDemoData: false,
-      lastMutationAt: Date.now(),
-    })
-  },
+    clearData: () => {
+      set({
+        applications: [],
+        interviews: [],
+        initialized: true,
+        isDemoData: false,
+        lastMutationAt: clock().getTime(),
+      })
+    },
 
-  updateProfile: (patch) => {
-    set((state) => ({
-      profile: {
-        ...state.profile,
-        ...patch,
-      },
-      lastMutationAt: Date.now(),
-    }))
-  },
+    updateProfile: (patch) => {
+      set((state) => ({
+        profile: {
+          ...state.profile,
+          ...patch,
+        },
+        lastMutationAt: clock().getTime(),
+      }))
+    },
 
-  updatePreferences: (patch) => {
-    set((state) => ({
-      preferences: {
-        ...state.preferences,
-        ...patch,
-      },
-      lastMutationAt: Date.now(),
-    }))
-  },
+    updatePreferences: (patch) => {
+      set((state) => ({
+        preferences: {
+          ...state.preferences,
+          ...patch,
+        },
+        lastMutationAt: clock().getTime(),
+      }))
+    },
 
-  dismissDemoBanner: () => {
-    set((state) => ({
-      preferences: {
-        ...state.preferences,
-        demoBannerDismissed: true,
-      },
-      lastMutationAt: Date.now(),
-    }))
-  },
-})
+    dismissDemoBanner: () => {
+      set((state) => ({
+        preferences: {
+          ...state.preferences,
+          demoBannerDismissed: true,
+        },
+        lastMutationAt: clock().getTime(),
+      }))
+    },
+  })
+}

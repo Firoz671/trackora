@@ -31,6 +31,8 @@ vi.mock("next/link", () => ({
 vi.mock("next/navigation", () => ({
   notFound: vi.fn(),
   usePathname: () => "/",
+  useRouter: () => ({ replace: vi.fn(), push: vi.fn(), prefetch: vi.fn() }),
+  useSearchParams: () => new URLSearchParams(),
 }))
 
 const demo = createDemoData(new Date(2026, 11, 2, 9, 0, 0))

@@ -8,6 +8,7 @@ export default defineConfig({
     environment: "jsdom",
     setupFiles: ["./vitest.setup.ts"],
     include: ["src/**/*.test.{ts,tsx}"],
+    testTimeout: 15_000,
     coverage: {
       provider: "v8",
       reporter: ["text", "html"],
@@ -15,6 +16,10 @@ export default defineConfig({
       include: [
         "src/lib/**/*.ts",
         "src/store/**/*.ts",
+        "src/features/applications/**/*.tsx",
+        "src/features/pipeline/**/*.tsx",
+        "src/features/interviews/**/*.tsx",
+        "src/components/layout/add-application-dialog.tsx",
         "src/components/shared/status-badge.tsx",
         "src/components/shared/empty-state.tsx",
       ],

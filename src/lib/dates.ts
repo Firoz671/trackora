@@ -21,6 +21,13 @@ export function toIsoInstant(date: Date): string {
   return date.toISOString()
 }
 
+/** Formats a Date as a browser `datetime-local` value in local time. */
+export function formatDateTimeLocal(date: Date): string {
+  const hours = String(date.getHours()).padStart(2, "0")
+  const minutes = String(date.getMinutes()).padStart(2, "0")
+  return `${formatDateOnly(date)}T${hours}:${minutes}`
+}
+
 export function dateAtLocalTime(
   date: Date,
   hours: number,

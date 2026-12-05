@@ -8,6 +8,7 @@ import {
 } from "zustand/middleware"
 
 import { STORAGE_KEY, STORAGE_VERSION } from "@/lib/constants"
+import { systemClock, type Clock } from "@/lib/clock"
 import {
   backupCorruptState,
   createSafeStateStorage,
@@ -92,6 +93,7 @@ function getRecoveryMessage(error: unknown, backedUp: boolean): string {
 export function createTrackoraStore(
   storageName: string = STORAGE_KEY,
   storage?: StateStorage,
+  clock: Clock = systemClock,
 ) {
   const storeRef: { current: { getState: () => TrackoraState } | null } = {
     current: null,
@@ -139,10 +141,10 @@ export function createTrackoraStore(
         }
 
         return {
-          ...createApplicationsSlice(...args),
-          ...createInterviewsSlice(...args),
+          ...createApplicationsSlice(clock)(...args),
+          ...createInterviewsSlice(clock)(...args),
           ...createMetaSlice(setTransient)(...args),
-          ...createSettingsSlice(...args),
+          ...createSettingsSlice(clock)(...args),
         }
       },
       {

@@ -161,14 +161,15 @@ export interface ApplicationWithInterviews extends Application {
 }
 
 export interface InterviewWithApplication extends Interview {
-  application: Application | null
+  application: Application
 }
 
 export type ApplicationInput = Omit<
   Application,
-  "id" | "createdAt" | "updatedAt" | "statusHistory" | "boardOrder"
+  "id" | "createdAt" | "updatedAt" | "statusHistory" | "boardOrder" | "location"
 > & {
-  statusHistory?: StatusChange[]
+  /** New applications require a location; persisted records may still be null. */
+  location: string
 }
 
 export type ApplicationPatch = Partial<

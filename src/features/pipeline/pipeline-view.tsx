@@ -1,33 +1,235 @@
 "use client"
 
 import Link from "next/link"
+import { useMemo, useState, type CSSProperties } from "react"
 import {
-  ArrowLeftIcon,
+  DndContext,
+  DragOverlay,
+  KeyboardSensor,
+  PointerSensor,
+  TouchSensor,
+  closestCorners,
+  useDraggable,
+  useDroppable,
+  useSensor,
+  useSensors,
+  type Announcements,
+  type DragEndEvent,
+  type DragStartEvent,
+  type ScreenReaderInstructions,
+} from "@dnd-kit/core"
+import {
   CircleCheckBigIcon,
   Columns3Icon,
   GripVerticalIcon,
   LayersIcon,
   XCircleIcon,
 } from "lucide-react"
+import { toast } from "sonner"
 
 import { PageHeader } from "@/components/shared/page-header"
 import { PageSkeleton } from "@/components/shared/page-skeleton"
-import { PhaseBadge, RoadmapCard } from "@/components/shared/phase-badge"
 import { StatusBadge } from "@/components/shared/status-badge"
 import { SummaryStrip } from "@/components/shared/summary-strip"
-import { Card } from "@/components/ui/card"
+import { buttonVariants } from "@/components/ui/button"
+import { ApplicationStatusMenu } from "@/features/applications/application-status-menu"
+import {
+  resolveDragTransition,
+  resolveDropStatus,
+} from "@/features/pipeline/pipeline-dnd"
 import { useHydrated } from "@/hooks/use-hydrated"
+import { useNow } from "@/hooks/use-now"
 import { STATUS_META } from "@/lib/constants"
 import { getPipelineCounts } from "@/lib/dashboard"
-import { pluralize } from "@/lib/format"
+import { formatShortDate, pluralize } from "@/lib/format"
+import { cn } from "@/lib/utils"
 import { selectOfferCount } from "@/store/selectors"
 import { useTrackora } from "@/store/trackora-store"
+import {
+  APPLICATION_STATUSES,
+  type Application,
+  type ApplicationStatus,
+} from "@/types/domain"
+
+const screenReaderInstructions: ScreenReaderInstructions = {
+  draggable:
+    "To pick up an application, press Space or Enter. Use the arrow keys to move it to another column. Press Space or Enter again to drop it, or Escape to cancel.",
+}
+
+function PipelineCard({ application }: { application: Application }) {
+  const { attributes, listeners, setNodeRef, transform, isDragging } =
+    useDraggable({
+      id: application.id,
+      data: { status: application.status },
+    })
+
+  return (
+    <article
+      ref={setNodeRef}
+      style={
+        transform
+          ? {
+              transform: `translate3d(${transform.x}px, ${transform.y}px, 0)`,
+            }
+          : undefined
+      }
+      className={cn(
+        "rounded-lg border border-border/80 bg-background/70 p-2.5 shadow-xs",
+        isDragging && "opacity-40",
+      )}
+    >
+      <div className="flex items-start gap-1.5">
+        <div className="min-w-0 flex-1">
+          <Link
+            href={`/applications/${application.id}`}
+            className="block truncate text-[11px] font-semibold hover:text-primary focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          >
+            {application.role}
+          </Link>
+          <p className="mt-0.5 truncate text-[10px] text-muted-foreground">
+            {application.company}
+          </p>
+        </div>
+        <button
+          type="button"
+          className={cn(
+            buttonVariants({ variant: "ghost", size: "icon-xs" }),
+            "cursor-grab text-muted-foreground active:cursor-grabbing",
+          )}
+          aria-label={`Move ${application.company} ${application.role}`}
+          {...listeners}
+          {...attributes}
+        >
+          <GripVerticalIcon aria-hidden="true" />
+        </button>
+      </div>
+
+      <div className="mt-2">
+        <ApplicationStatusMenu
+          application={application}
+          className="h-7 w-full justify-between px-2 text-[10px]"
+        />
+      </div>
+    </article>
+  )
+}
+
+function PipelineColumn({
+  status,
+  applications,
+  now,
+}: {
+  status: ApplicationStatus
+  applications: Application[]
+  now: Date
+}) {
+  const { setNodeRef, isOver } = useDroppable({
+    id: status,
+    data: { status },
+  })
+  const meta = STATUS_META[status]
+  const columnApplications = [...applications]
+    .filter((application) => application.status === status)
+    .sort(
+      (a, b) =>
+        a.boardOrder - b.boardOrder ||
+        a.company.localeCompare(b.company, undefined, {
+          sensitivity: "base",
+        }),
+    )
+
+  return (
+    <div
+      ref={setNodeRef}
+      role="group"
+      aria-label={`${meta.label} column, ${pluralize(
+        columnApplications.length,
+        "application",
+      )}`}
+      data-status={status}
+      className={cn(
+        "flex min-h-[18rem] min-w-[15.5rem] flex-col rounded-xl border border-border bg-card shadow-xs transition-colors xl:min-w-0",
+        isOver && "border-primary/50 ring-2 ring-primary/20",
+      )}
+    >
+      <div
+        className="h-1 rounded-t-xl bg-[var(--status-accent)]"
+        aria-hidden="true"
+        style={
+          {
+            "--status-accent": `var(${meta.accentVar})`,
+          } as CSSProperties
+        }
+      />
+      <div className="flex items-center justify-between gap-2 border-b border-border/70 px-3 py-2.5">
+        <span className="flex min-w-0 items-center gap-1.5">
+          <span
+            aria-hidden="true"
+            className="size-1.5 shrink-0 rounded-full bg-[var(--status-accent)]"
+            style={
+              {
+                "--status-accent": `var(${meta.accentVar})`,
+              } as CSSProperties
+            }
+          />
+          <span className="truncate text-[11px] font-semibold">
+            {meta.label}
+          </span>
+        </span>
+        <span className="rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground tabular-nums">
+          {columnApplications.length}
+        </span>
+      </div>
+
+      <div className="flex flex-1 flex-col gap-1.5 p-2">
+        {columnApplications.map((application) => (
+          <PipelineCard key={application.id} application={application} />
+        ))}
+
+        {columnApplications.length === 0 ? (
+          <div className="flex flex-1 items-center justify-center rounded-lg border border-dashed border-border/80 px-2 py-8 text-center">
+            <p className="text-[10px] leading-4 text-muted-foreground">
+              No roles in this stage. Drag one here or use a card&apos;s status
+              menu.
+            </p>
+          </div>
+        ) : null}
+      </div>
+
+      <p className="border-t border-border/60 px-3 py-2 text-[9px] text-muted-foreground">
+        {columnApplications.length > 0
+          ? `Oldest applied ${formatShortDate(
+              columnApplications[columnApplications.length - 1]!.appliedAt,
+              now,
+            )}`
+          : "Drop a card here"}
+      </p>
+    </div>
+  )
+}
 
 export function PipelineView() {
   const hydrated = useHydrated()
+  const now = useNow()
   const applications = useTrackora((state) => state.applications)
   const offers = useTrackora((state) => selectOfferCount(state))
-  const counts = getPipelineCounts(applications)
+  const changeApplicationStatus = useTrackora(
+    (state) => state.changeApplicationStatus,
+  )
+  const [activeId, setActiveId] = useState<string | null>(null)
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(TouchSensor, {
+      activationConstraint: { delay: 250, tolerance: 8 },
+    }),
+    useSensor(KeyboardSensor),
+  )
+
+  const counts = useMemo(() => getPipelineCounts(applications), [applications])
+  const activeApplication = activeId
+    ? applications.find((application) => application.id === activeId) ?? null
+    : null
   const activeCount = counts
     .filter((entry) =>
       ["applied", "screening", "interview", "technical-test"].includes(
@@ -35,9 +237,73 @@ export function PipelineView() {
       ),
     )
     .reduce((total, entry) => total + entry.count, 0)
-  const rejected = counts.find((entry) => entry.status === "rejected")?.count ?? 0
+  const rejected =
+    counts.find((entry) => entry.status === "rejected")?.count ?? 0
 
-  if (!hydrated) {
+  const announcements: Announcements = {
+    onDragStart({ active }) {
+      const application = applications.find(
+        (candidate) => candidate.id === active.id,
+      )
+      return application
+        ? `Picked up ${application.company} ${application.role}, currently in ${STATUS_META[application.status].label}.`
+        : "Picked up an application."
+    },
+    onDragOver({ active, over }) {
+      const application = applications.find(
+        (candidate) => candidate.id === active.id,
+      )
+      const status = resolveDropStatus(
+        over ? String(over.id) : null,
+        over?.data.current?.status,
+      )
+      return application && status
+        ? `${application.company} ${application.role} is over the ${STATUS_META[status].label} column.`
+        : `${application?.company ?? "Application"} is not over a column.`
+    },
+    onDragEnd({ active, over }) {
+      const application = applications.find(
+        (candidate) => candidate.id === active.id,
+      )
+      const status = resolveDropStatus(
+        over ? String(over.id) : null,
+        over?.data.current?.status,
+      )
+      return application && status
+        ? `${application.company} ${application.role} moved to ${STATUS_META[status].label}.`
+        : `${application?.company ?? "Application"} was dropped.`
+    },
+    onDragCancel({ active }) {
+      const application = applications.find(
+        (candidate) => candidate.id === active.id,
+      )
+      return `Moving ${application?.company ?? "the application"} was cancelled.`
+    },
+  }
+
+  const handleDragStart = (event: DragStartEvent) => {
+    setActiveId(String(event.active.id))
+  }
+
+  const handleDragEnd = (event: DragEndEvent) => {
+    setActiveId(null)
+
+    const transition = resolveDragTransition(
+      applications,
+      String(event.active.id),
+      event.over ? String(event.over.id) : null,
+      event.over?.data.current?.status,
+    )
+
+    if (!transition) return
+
+    changeApplicationStatus(transition.application.id, transition.status)
+    toast.success(`Moved to ${STATUS_META[transition.status].label}`, {
+      description: `${transition.application.company} · ${transition.application.role}`,
+    })
+  }
+
+  if (!hydrated || !now) {
     return <PageSkeleton cards={3} blocks={1} />
   }
 
@@ -46,8 +312,7 @@ export function PipelineView() {
       <PageHeader
         eyebrow="Pipeline"
         title="A calmer way to move work forward."
-        description="A read-only look at how your sample roles are distributed. Drag-and-drop, stage transitions, and board ordering arrive in Phase III."
-        actions={<PhaseBadge phase="III" />}
+        description="Drag a role between stages, or use the status menu on any card. Every move updates the application's status history automatically."
       />
 
       <SummaryStrip
@@ -73,135 +338,57 @@ export function PipelineView() {
           {
             label: "Closed",
             value: rejected,
-            hint: "Rejected or withdrawn",
+            hint: "Currently rejected",
             icon: XCircleIcon,
           },
         ]}
       />
 
-      <div className="grid grid-cols-2 gap-2.5 md:grid-cols-3 xl:grid-cols-6">
-        {counts.map((entry) => {
-          const meta = STATUS_META[entry.status]
-          const columnApplications = applications
-            .filter((application) => application.status === entry.status)
-            .sort((a, b) => a.boardOrder - b.boardOrder)
-          const visibleApplications = columnApplications.slice(0, 2)
-          const remaining = columnApplications.length - visibleApplications.length
+      <p className="text-xs text-muted-foreground">
+        Tip: on touch screens, press and hold a card&apos;s grip handle to drag.
+        Swipe normally to scroll the board sideways.
+      </p>
 
-          return (
-            <div
-              key={entry.status}
-              data-status={entry.status}
-              className="flex min-h-[16rem] flex-col rounded-xl border border-border bg-card shadow-xs"
-            >
-              <div
-                className="h-1 rounded-t-xl bg-[var(--status-accent)]"
-                aria-hidden="true"
+      <DndContext
+        sensors={sensors}
+        collisionDetection={closestCorners}
+        onDragStart={handleDragStart}
+        onDragEnd={handleDragEnd}
+        onDragCancel={() => setActiveId(null)}
+        accessibility={{ announcements, screenReaderInstructions }}
+      >
+        <div className="-mx-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0">
+          <div className="grid w-max grid-flow-col auto-cols-[minmax(15.5rem,1fr)] gap-2.5 xl:w-full xl:grid-flow-row xl:grid-cols-6 xl:auto-cols-auto">
+            {APPLICATION_STATUSES.map((status) => (
+              <PipelineColumn
+                key={status}
+                status={status}
+                applications={applications}
+                now={now}
               />
-              <div className="flex items-center justify-between gap-2 border-b border-border/70 px-3 py-2.5">
-                <span className="flex min-w-0 items-center gap-1.5">
-                  <span
-                    aria-hidden="true"
-                    className="size-1.5 shrink-0 rounded-full bg-[var(--status-accent)]"
-                  />
-                  <span className="truncate text-[11px] font-semibold">
-                    {meta.shortLabel}
-                  </span>
-                </span>
-                <span className="rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground tabular-nums">
-                  {entry.count}
-                </span>
-              </div>
-
-              <div className="flex flex-1 flex-col gap-1.5 p-2">
-                {visibleApplications.map((application) => (
-                  <div
-                    key={application.id}
-                    className="rounded-lg border border-border/80 bg-background/70 p-2.5"
-                  >
-                    <p className="truncate text-[11px] font-semibold">
-                      {application.company}
-                    </p>
-                    <p className="mt-0.5 line-clamp-2 text-[10px] leading-4 text-muted-foreground">
-                      {application.role}
-                    </p>
-                    <div className="mt-1.5">
-                      <StatusBadge
-                        status={application.status}
-                        withDot={false}
-                        className="h-4 px-1.5 text-[9px] font-medium"
-                      />
-                    </div>
-                  </div>
-                ))}
-
-                {visibleApplications.length === 0 ? (
-                  <div className="flex flex-1 items-center justify-center rounded-lg border border-dashed border-border/80 px-2 py-6 text-center">
-                    <p className="text-[10px] leading-4 text-muted-foreground">
-                      No roles in this stage
-                    </p>
-                  </div>
-                ) : null}
-
-                {remaining > 0 ? (
-                  <p className="px-1 pt-1 text-[10px] text-muted-foreground">
-                    +{remaining} more
-                  </p>
-                ) : null}
-              </div>
-            </div>
-          )
-        })}
-      </div>
-
-      <div className="grid gap-4 lg:grid-cols-12">
-        <Card className="gap-0 p-5 lg:col-span-8">
-          <div className="flex items-start gap-3">
-            <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-              <GripVerticalIcon aria-hidden="true" className="size-4" />
-            </span>
-            <div>
-              <h2 className="text-base font-semibold tracking-[-0.01em]">
-                This board is a preview
-              </h2>
-              <p className="mt-1 max-w-xl text-xs leading-5 text-muted-foreground">
-                Stage transitions, drag-and-drop, keyboard controls, and per-column
-                ordering are intentionally deferred. The Phase II data model already
-                stores status and board order, so the board can become interactive
-                without reshaping your workspace.
-              </p>
-              <Link
-                href="/"
-                className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:text-primary/80"
-              >
-                <ArrowLeftIcon aria-hidden="true" className="size-3.5" />
-                Back to dashboard
-              </Link>
-            </div>
+            ))}
           </div>
-        </Card>
+        </div>
 
-        <RoadmapCard
-          className="lg:col-span-4"
-          icon={<Columns3Icon aria-hidden="true" className="size-4" />}
-          title="Moving roles, beautifully"
-          description={`Phase III will make ${pluralize(applications.length, "role")} fully interactive.`}
-          items={[
-            {
-              title: "Drag and drop",
-              description: "Move a role between stages with pointer or keyboard.",
-            },
-            {
-              title: "Meaningful transitions",
-              description: "Status history updates automatically as roles move.",
-            },
-            {
-              title: "Custom order",
-              description: "Keep the most important conversations at the top.",
-            },
-          ]}
-        />
-      </div>
+        <DragOverlay>
+          {activeApplication ? (
+            <div className="w-[15.5rem] rounded-lg border border-primary/30 bg-popover p-3 shadow-lg">
+              <p className="truncate text-xs font-semibold">
+                {activeApplication.role}
+              </p>
+              <p className="mt-0.5 truncate text-[10px] text-muted-foreground">
+                {activeApplication.company}
+              </p>
+              <div className="mt-2">
+                <StatusBadge
+                  status={activeApplication.status}
+                  className="h-5 px-2 text-[9px]"
+                />
+              </div>
+            </div>
+          ) : null}
+        </DragOverlay>
+      </DndContext>
     </div>
   )
 }
