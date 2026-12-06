@@ -240,6 +240,14 @@ export const profileSchema = z.object({
   headline: z.string().trim().max(120),
 })
 
+export const profileFormSchema = z.object({
+  name: z.string().trim().min(1, "Enter your name.").max(80),
+  email: z.union([z.literal(""), z.email().max(120)]),
+  headline: z.string().trim().max(120),
+})
+
+export type ProfileFormValues = z.infer<typeof profileFormSchema>
+
 export const preferencesSchema = z.object({
   theme: z.enum(THEME_PREFERENCES),
   defaultView: z.enum(DEFAULT_VIEWS),
@@ -304,6 +312,19 @@ export const persistedTrackoraSchema = trackoraFieldsSchema.superRefine(
 export const trackoraDataSchema = trackoraFieldsSchema
   .extend({
     schemaVersion: z.literal(1),
+  })
+  .superRefine(addTrackoraIntegrityChecks)
+
+export const importEnvelopeSchema = z
+  .object({
+    app: z.literal("trackora"),
+    appVersion: z.string().trim().min(1).max(40),
+    schemaVersion: z.number().int().nonnegative(),
+    exportedAt: isoInstantSchema,
+    applications: z.array(applicationSchema),
+    interviews: z.array(interviewSchema),
+    profile: profileSchema,
+    preferences: preferencesSchema,
   })
   .superRefine(addTrackoraIntegrityChecks)
 

@@ -52,6 +52,7 @@ export interface FunnelStage {
 }
 
 export interface TimeSeriesPoint {
+  /** Local date-only value for the start of the bucket. */
   date: string
   label: string
   applications: number
@@ -62,6 +63,37 @@ export interface SourceBreakdownPoint {
   source: string
   count: number
   percentage: number
+}
+
+export interface BreakdownPoint {
+  key: string
+  label: string
+  count: number
+  percentage: number
+}
+
+export interface AnalyticsMetrics {
+  totalApplications: number
+  activeApplications: number
+  responseRate: number
+  interviewRate: number
+  offerRate: number
+  rejectionRate: number
+  averageResponseDays: number | null
+  averageOfferDays: number | null
+  interviewsInRange: number
+  upcomingInterviews: number
+}
+
+export interface AnalyticsData {
+  metrics: AnalyticsMetrics
+  funnel: FunnelStage[]
+  timeSeries: TimeSeriesPoint[]
+  statusDistribution: StatusDistributionPoint[]
+  employmentBreakdown: BreakdownPoint[]
+  workModeBreakdown: BreakdownPoint[]
+  sourceBreakdown: SourceBreakdownPoint[]
+  insights: string[]
 }
 
 export type InterviewTypeLabel = Record<InterviewType, string>

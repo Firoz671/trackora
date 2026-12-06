@@ -7,6 +7,7 @@ import {
   createSafeStateStorage,
   getLocalStorageAccess,
   getStorageSize,
+  getStorageStatus,
   safeGetItem,
   safeRemoveItem,
   safeSetItem,
@@ -75,6 +76,18 @@ describe("storage capability detection", () => {
       canRead: true,
       canWrite: false,
     })
+  })
+
+  it("maps access capabilities to a user-facing storage status", () => {
+    expect(getStorageStatus({ canRead: true, canWrite: true })).toBe(
+      "available",
+    )
+    expect(getStorageStatus({ canRead: true, canWrite: false })).toBe(
+      "read-only",
+    )
+    expect(getStorageStatus({ canRead: false, canWrite: false })).toBe(
+      "unavailable",
+    )
   })
 })
 

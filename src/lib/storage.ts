@@ -18,6 +18,14 @@ export interface LocalStorageAccess {
   canWrite: boolean
 }
 
+export type StorageStatus = "available" | "read-only" | "unavailable"
+
+export function getStorageStatus(access: LocalStorageAccess): StorageStatus {
+  if (access.canRead && access.canWrite) return "available"
+  if (access.canRead) return "read-only"
+  return "unavailable"
+}
+
 function getBrowserStorage(): Storage | null {
   if (typeof window === "undefined") return null
 

@@ -5,24 +5,39 @@ import {
   DEFAULT_PREFERENCES,
   DEFAULT_PROFILE,
 } from "@/lib/constants"
+import type { ImportedWorkspace } from "@/lib/import-export"
 import { createDemoData } from "@/lib/seed"
 import type {
+  Application,
+  Interview,
   Preferences,
   Profile,
 } from "@/types/domain"
 import type { TrackoraState } from "@/store/store-types"
+
+export interface ImportBackup {
+  applications: Application[]
+  interviews: Interview[]
+  profile: Profile
+  preferences: Preferences
+  isDemoData: boolean
+}
 
 export interface SettingsSlice {
   profile: Profile
   preferences: Preferences
   initialized: boolean
   isDemoData: boolean
+  importBackup: ImportBackup | null
   initializeFirstRun: () => void
   loadDemoData: () => void
   clearData: () => void
   updateProfile: (patch: Partial<Profile>) => void
   updatePreferences: (patch: Partial<Preferences>) => void
   dismissDemoBanner: () => void
+  importData: (data: ImportedWorkspace) => void
+  restoreImportBackup: () => void
+  dismissImportBackup: () => void
 }
 
 export function createSettingsSlice(
@@ -33,6 +48,7 @@ export function createSettingsSlice(
     preferences: { ...DEFAULT_PREFERENCES },
     initialized: false,
     isDemoData: false,
+    importBackup: null,
 
     initializeFirstRun: () => {
       if (get().initialized) return
@@ -45,6 +61,7 @@ export function createSettingsSlice(
         preferences: demo.preferences,
         initialized: true,
         isDemoData: true,
+        importBackup: null,
         lastMutationAt: clock().getTime(),
       })
     },
@@ -63,6 +80,7 @@ export function createSettingsSlice(
         },
         initialized: true,
         isDemoData: true,
+        importBackup: null,
         lastMutationAt: clock().getTime(),
       })
     },
@@ -73,6 +91,7 @@ export function createSettingsSlice(
         interviews: [],
         initialized: true,
         isDemoData: false,
+        importBackup: null,
         lastMutationAt: clock().getTime(),
       })
     },
@@ -105,6 +124,47 @@ export function createSettingsSlice(
         },
         lastMutationAt: clock().getTime(),
       }))
+    },
+
+    importData: (data) => {
+      const current = get()
+
+      set({
+        applications: data.applications,
+        interviews: data.interviews,
+        profile: data.profile,
+        preferences: data.preferences,
+        initialized: true,
+        isDemoData: false,
+        importBackup: {
+          applications: current.applications,
+          interviews: current.interviews,
+          profile: current.profile,
+          preferences: current.preferences,
+          isDemoData: current.isDemoData,
+        },
+        lastMutationAt: clock().getTime(),
+      })
+    },
+
+    restoreImportBackup: () => {
+      const backup = get().importBackup
+      if (!backup) return
+
+      set({
+        applications: backup.applications,
+        interviews: backup.interviews,
+        profile: backup.profile,
+        preferences: backup.preferences,
+        initialized: true,
+        isDemoData: backup.isDemoData,
+        importBackup: null,
+        lastMutationAt: clock().getTime(),
+      })
+    },
+
+    dismissImportBackup: () => {
+      set({ importBackup: null })
     },
   })
 }

@@ -19,6 +19,8 @@ export default defineConfig({
         "src/features/applications/**/*.tsx",
         "src/features/pipeline/**/*.tsx",
         "src/features/interviews/**/*.tsx",
+        "src/features/analytics/**/*.tsx",
+        "src/features/settings/**/*.tsx",
         "src/components/layout/add-application-dialog.tsx",
         "src/components/shared/status-badge.tsx",
         "src/components/shared/empty-state.tsx",
