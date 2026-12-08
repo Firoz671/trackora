@@ -264,7 +264,7 @@ while documenting the pipeline as the first candidate if datasets grow.
 - `.env.example` documents the optional absolute `NEXT_PUBLIC_SITE_URL`; no
   secrets or required server variables exist.
 - `package.json` now has a description, author placeholder, and Node/npm engines
-  (`>=20.9`, `>=10`). No license file was added, per the brief.
+  (`>=20.9`, `>=10`). The project is released under the MIT License.
 
 ### Error handling
 
@@ -318,7 +318,7 @@ real origin is chosen.
 - `docs/screenshots/`: 18 optimized JPEGs — six primary routes in light and dark
   at 1280×800, plus six mobile captures at 390×844. Total ≈1.08 MB.
 - `TRACKORA_PHASE_5_REPORT.md`: this document.
-- No `LICENSE` was added, per the brief.
+- `LICENSE` contains the MIT License.
 
 ## 9. Verification evidence
 

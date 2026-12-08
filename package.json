@@ -4,6 +4,7 @@
   "description": "A calm, local-first workspace for managing job applications, interviews, and career momentum.",
   "private": true,
   "author": "Your Name <you@example.com>",
+  "license": "MIT",
   "engines": {
     "node": ">=20.9.0",
     "npm": ">=10"

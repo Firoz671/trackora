@@ -248,6 +248,10 @@ nonce pipeline; see the Phase V report for the rationale.
 - The persisted schema is versioned and rejects newer versions rather than
   guessing at their shape.
 
+## License
+
+Released under the [MIT License](./LICENSE).
+
 ## About
 
 Built by **Firoz Al Mahmud** · https://firoz-al-mahmud-portfolio.vercel.app/
