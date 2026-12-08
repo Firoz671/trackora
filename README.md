@@ -7,7 +7,7 @@ spreadsheet drift. Track applications, move roles through a pipeline, schedule
 interviews, and read honest analytics — all in one private app with no account,
 backend, analytics script, or network sync.
 
-**Live demo:** <!-- add Vercel URL --> _Deployment URL to be added._
+**Live demo:** https://trackora-mu.vercel.app/ 
 
 [![Trackora dashboard in light mode](docs/screenshots/dashboard-light.jpg)](docs/screenshots/dashboard-light.jpg)
 
