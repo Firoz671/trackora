@@ -250,8 +250,7 @@ nonce pipeline; see the Phase V report for the rationale.
 
 ## About
 
-Built by **[Your Name]** · [portfolio.example](https://portfolio.example) ·
-[you@example.com]
+Built by **Firoz Al Mahmud** · https://firoz-al-mahmud-portfolio.vercel.app/
 
 If you are reviewing Trackora for a role, start with the dashboard, open an
 application detail, move a card on the pipeline, then try the export/import round
