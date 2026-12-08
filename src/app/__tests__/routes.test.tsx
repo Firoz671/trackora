@@ -93,32 +93,32 @@ beforeEach(() => {
   })
 })
 
-describe("route placeholders", () => {
+describe("primary routes", () => {
   it("renders the dashboard with one accessible heading", () => {
     renderRoute(<DashboardPage />)
 
     expectAccessiblePage()
   })
 
-  it("renders the applications preview with one accessible heading", () => {
+  it("renders the applications page with one accessible heading", () => {
     renderRoute(<ApplicationsPage />)
 
     expectAccessiblePage()
   })
 
-  it("renders the interviews preview with one accessible heading", () => {
+  it("renders the interviews page with one accessible heading", () => {
     renderRoute(<InterviewsPage />)
 
     expectAccessiblePage()
   })
 
-  it("renders the pipeline preview with one accessible heading", () => {
+  it("renders the pipeline page with one accessible heading", () => {
     renderRoute(<PipelinePage />)
 
     expectAccessiblePage()
   })
 
-  it("renders the analytics preview with one accessible heading", () => {
+  it("renders the analytics page with one accessible heading", () => {
     renderRoute(<AnalyticsPage />)
 
     expectAccessiblePage()

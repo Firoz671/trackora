@@ -47,6 +47,17 @@ describe("dashboard aggregation", () => {
     )
   })
 
+  it("honors the week start preference in weekly activity", () => {
+    const sundayActivity = getWeeklyActivity(demo.applications, NOW, 0)
+
+    expect(sundayActivity.at(-1)?.weekStart).toBe(
+      new Date(2026, 10, 29).toISOString(),
+    )
+    expect(
+      sundayActivity.reduce((total, week) => total + week.applications, 0),
+    ).toBe(demo.applications.length)
+  })
+
   it("distributes every application across all six statuses", () => {
     const distribution = getStatusDistribution(demo.applications)
 

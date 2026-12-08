@@ -266,6 +266,19 @@ describe("import validation", () => {
     expect(parsed.applications).toHaveLength(source.applications.length)
   })
 
+  it("accepts legacy preferences that still include the removed default view", () => {
+    const parsed = parseImportText(
+      JSON.stringify(
+        envelope({
+          preferences: { ...source.preferences, defaultView: "board" },
+        }),
+      ),
+    )
+
+    expect(parsed.preferences).toEqual(source.preferences)
+    expect(parsed.preferences).not.toHaveProperty("defaultView")
+  })
+
   it("rejects duplicate application ids", () => {
     const duplicate = makeApplication({ id: "duplicate" })
 

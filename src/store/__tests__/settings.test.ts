@@ -130,7 +130,6 @@ describe("settings data actions", () => {
     })
     store.getState().updatePreferences({
       theme: "dark",
-      defaultView: "board",
       pageSize: 50,
       weekStartsOn: 0,
     })
@@ -148,7 +147,6 @@ describe("settings data actions", () => {
     })
     expect(state.preferences).toMatchObject({
       theme: "dark",
-      defaultView: "board",
       pageSize: 50,
       weekStartsOn: 0,
     })

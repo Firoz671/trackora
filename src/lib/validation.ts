@@ -2,7 +2,6 @@ import { z } from "zod"
 
 import {
   APPLICATION_STATUSES,
-  DEFAULT_VIEWS,
   EMPLOYMENT_TYPES,
   INTERVIEW_OUTCOMES,
   INTERVIEW_TYPES,
@@ -250,7 +249,6 @@ export type ProfileFormValues = z.infer<typeof profileFormSchema>
 
 export const preferencesSchema = z.object({
   theme: z.enum(THEME_PREFERENCES),
-  defaultView: z.enum(DEFAULT_VIEWS),
   weekStartsOn: z.union([z.literal(0), z.literal(1)]),
   pageSize: z.union([z.literal(10), z.literal(25), z.literal(50)]),
   demoBannerDismissed: z.boolean(),

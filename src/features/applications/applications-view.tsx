@@ -35,7 +35,6 @@ import { ApplicationFormDialog } from "@/features/applications/application-form-
 import { useHydrated } from "@/hooks/use-hydrated"
 import { useNow } from "@/hooks/use-now"
 import {
-  APPLICATION_PAGE_SIZE,
   APPLICATION_SORT_OPTIONS,
   DEFAULT_APPLICATION_LIST_QUERY,
   buildApplicationListQueryString,
@@ -153,6 +152,7 @@ export function ApplicationsView() {
   const hydrated = useHydrated()
   const now = useNow()
   const applications = useTrackora((state) => state.applications)
+  const pageSize = useTrackora((state) => state.preferences.pageSize)
   const searchParams = useSearchParams()
   const router = useRouter()
   const pathname = usePathname()
@@ -190,8 +190,13 @@ export function ApplicationsView() {
   }, [query, searchInput, setQuery])
 
   const pagination = useMemo(
-    () => paginateApplications(selectApplications(applications, query), query.page),
-    [applications, query],
+    () =>
+      paginateApplications(
+        selectApplications(applications, query),
+        query.page,
+        pageSize,
+      ),
+    [applications, pageSize, query],
   )
 
   useEffect(() => {
@@ -529,8 +534,8 @@ export function ApplicationsView() {
       {!isEmpty && pagination.total > 0 ? (
         <p className="flex items-center gap-2 text-xs text-muted-foreground">
           <PlusIcon aria-hidden="true" className="size-3.5 text-primary" />
-          Showing up to {APPLICATION_PAGE_SIZE} roles per page. Search, filters,
-          and sort order stay in the URL so you can share or revisit this view.
+          Showing up to {pageSize} roles per page. Search, filters, and sort
+          order stay in the URL so you can share or revisit this view.
         </p>
       ) : null}
     </div>

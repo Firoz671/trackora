@@ -73,7 +73,7 @@ export function NavigationLink({
           "size-[18px] shrink-0 transition-colors",
           active
             ? "text-primary"
-            : "text-muted-foreground/85 group-hover:text-foreground",
+            : "text-muted-foreground group-hover:text-foreground",
         )}
       />
       <span
@@ -128,7 +128,7 @@ export function AppNavigation({
     <nav aria-label="Primary" className="flex flex-col gap-1">
       <p
         className={cn(
-          "px-3 pb-2 text-[10px] font-semibold tracking-[0.14em] text-muted-foreground/80 uppercase",
+          "px-3 pb-2 text-[10px] font-semibold tracking-[0.14em] text-muted-foreground uppercase",
           labelMode === "always" && "block",
           labelMode === "never" && "hidden",
           labelMode === "responsive" && "hidden lg:block",

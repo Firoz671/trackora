@@ -28,10 +28,10 @@ export function ProfileMenu() {
             variant="ghost"
             size="icon-sm"
             className="rounded-full ring-1 ring-border/80"
-            aria-label="Open profile menu"
           >
-            <Avatar size="sm" className="size-7">
-              <AvatarFallback className="bg-primary/10 text-[10px] font-semibold text-primary">
+            <span className="sr-only">Open profile menu</span>
+            <Avatar size="sm" className="size-7" aria-hidden="true">
+              <AvatarFallback className="bg-primary/10 text-[10px] font-semibold text-accent-foreground">
                 {getInitials(profile.name, "TR")}
               </AvatarFallback>
             </Avatar>
@@ -41,7 +41,7 @@ export function ProfileMenu() {
       <DropdownMenuContent align="end" className="w-64">
         <div className="flex items-center gap-3 px-2 pt-2 pb-3">
           <Avatar className="bg-primary/10">
-            <AvatarFallback className="bg-primary/10 text-xs font-semibold text-primary">
+            <AvatarFallback className="bg-primary/10 text-xs font-semibold text-accent-foreground">
               {getInitials(profile.name, "TR")}
             </AvatarFallback>
           </Avatar>
@@ -72,7 +72,7 @@ export function ProfileMenu() {
         <DropdownMenuSeparator />
         <div className="px-2 py-1.5">
           <Badge variant="outline" className="text-[10px] text-muted-foreground">
-            Phase II · Dashboard foundation
+            Local-first · Your data stays here
           </Badge>
         </div>
       </DropdownMenuContent>

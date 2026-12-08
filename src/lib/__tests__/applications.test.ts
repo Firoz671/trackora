@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import {
-  APPLICATION_PAGE_SIZE,
+  DEFAULT_APPLICATION_PAGE_SIZE,
   buildApplicationListQueryString,
   filterApplications,
   hasActiveFilters,
@@ -157,18 +157,24 @@ describe("application list sorting", () => {
 })
 
 describe("application pagination", () => {
-  it("defaults to ten items per page and clamps pages", () => {
-    expect(APPLICATION_PAGE_SIZE).toBe(10)
+  it("defaults to 25 items per page and clamps pages", () => {
+    expect(DEFAULT_APPLICATION_PAGE_SIZE).toBe(25)
 
     const first = paginateApplications(applications, 1)
-    expect(first.items).toHaveLength(10)
+    expect(first.items).toHaveLength(applications.length)
     expect(first.total).toBe(applications.length)
-    expect(first.totalPages).toBe(Math.ceil(applications.length / 10))
+    expect(first.totalPages).toBe(1)
     expect(first.from).toBe(1)
-    expect(first.to).toBe(10)
+    expect(first.to).toBe(applications.length)
 
-    const last = paginateApplications(applications, 99)
-    expect(last.page).toBe(first.totalPages)
+    const secondPage = paginateApplications(applications, 2, 10)
+    expect(secondPage.items).toHaveLength(4)
+    expect(secondPage.page).toBe(2)
+    expect(secondPage.from).toBe(11)
+    expect(secondPage.to).toBe(14)
+
+    const last = paginateApplications(applications, 99, 10)
+    expect(last.page).toBe(2)
     expect(last.items.length).toBeGreaterThan(0)
 
     const empty = paginateApplications([], 1)

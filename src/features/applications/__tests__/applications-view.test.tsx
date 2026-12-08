@@ -83,8 +83,20 @@ describe("applications list", () => {
     ).toHaveAttribute("href", `/applications/${demo.applications[0]!.id}`)
     expect(within(row).getByText("Applied")).toBeInTheDocument()
     expect(
+      screen.getByText("Showing 1–14 of 14 applications"),
+    ).toBeInTheDocument()
+  })
+
+  it("uses the saved page size preference", () => {
+    useTrackora.setState({
+      preferences: { ...demo.preferences, pageSize: 10 },
+    })
+    render(<ApplicationsView />)
+
+    expect(
       screen.getByText("Showing 1–10 of 14 applications"),
     ).toBeInTheDocument()
+    expect(screen.getByText("Page 1 of 2")).toBeInTheDocument()
   })
 
   it("filters from URL search params", () => {

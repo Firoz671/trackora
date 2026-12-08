@@ -70,10 +70,8 @@ export function MetricGrid({
             key={definition.key}
             className="group relative overflow-hidden rounded-xl bg-card p-5 shadow-xs ring-1 ring-foreground/10 transition-shadow duration-200 hover:shadow-md"
           >
-            <div className="flex items-start justify-between gap-3">
-              <dt className="text-xs font-medium text-muted-foreground">
-                {definition.label}
-              </dt>
+            <dt className="flex items-start justify-between gap-3 text-xs font-medium text-muted-foreground">
+              {definition.label}
               <span
                 className={cn(
                   "inline-flex size-8 shrink-0 items-center justify-center rounded-lg ring-1",
@@ -82,7 +80,7 @@ export function MetricGrid({
               >
                 <Icon aria-hidden="true" className="size-4" />
               </span>
-            </div>
+            </dt>
             <dd className="mt-2 text-[1.9rem] leading-none font-semibold tracking-[-0.04em] tabular-nums">
               {value}
             </dd>

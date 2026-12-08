@@ -18,7 +18,7 @@ export const APPLICATION_SORTS = [
 export type ApplicationSort = (typeof APPLICATION_SORTS)[number]
 
 export const DEFAULT_APPLICATION_SORT: ApplicationSort = "applied-desc"
-export const APPLICATION_PAGE_SIZE = 10
+export const DEFAULT_APPLICATION_PAGE_SIZE = 25
 
 export const APPLICATION_SORT_OPTIONS: {
   value: ApplicationSort
@@ -181,7 +181,7 @@ export function selectApplications(
 export function paginateApplications(
   applications: Application[],
   page: number,
-  pageSize: number = APPLICATION_PAGE_SIZE,
+  pageSize: number = DEFAULT_APPLICATION_PAGE_SIZE,
 ): ApplicationPage {
   const total = applications.length
   const totalPages = Math.max(1, Math.ceil(total / pageSize))

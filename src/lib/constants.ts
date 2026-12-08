@@ -42,7 +42,6 @@ export const DEMO_PROFILE: Profile = {
 
 export const DEFAULT_PREFERENCES: Preferences = {
   theme: "system",
-  defaultView: "list",
   weekStartsOn: 1,
   pageSize: 25,
   demoBannerDismissed: false,

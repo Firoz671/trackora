@@ -65,9 +65,6 @@ export type InterviewOutcome = (typeof INTERVIEW_OUTCOMES)[number]
 export const THEME_PREFERENCES = ["light", "dark", "system"] as const
 export type ThemePreference = (typeof THEME_PREFERENCES)[number]
 
-export const DEFAULT_VIEWS = ["list", "board"] as const
-export type DefaultView = (typeof DEFAULT_VIEWS)[number]
-
 export const PAGE_SIZES = [10, 25, 50] as const
 export type PageSize = (typeof PAGE_SIZES)[number]
 
@@ -137,7 +134,6 @@ export interface Profile {
 
 export interface Preferences {
   theme: ThemePreference
-  defaultView: DefaultView
   /** 0 = Sunday, 1 = Monday. */
   weekStartsOn: 0 | 1
   pageSize: PageSize

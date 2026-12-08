@@ -52,7 +52,7 @@ afterEach(() => {
   window.localStorage.clear()
 })
 
-describe("application detail placeholder", () => {
+describe("application detail view", () => {
   it("renders a local record with a single page heading", () => {
     render(<ApplicationDetailView applicationId={application.id} />)
 

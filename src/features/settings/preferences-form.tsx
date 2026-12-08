@@ -11,15 +11,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { useTrackora } from "@/store/trackora-store"
-import type {
-  DefaultView,
-  PageSize,
-} from "@/types/domain"
-
-const DEFAULT_VIEW_OPTIONS: { value: DefaultView; label: string }[] = [
-  { value: "list", label: "List" },
-  { value: "board", label: "Board" },
-]
+import type { PageSize } from "@/types/domain"
 
 const WEEK_START_OPTIONS = [
   { value: "1", label: "Monday" },
@@ -48,30 +40,6 @@ export function PreferencesForm() {
 
   return (
     <div className="space-y-4">
-      <div className="space-y-1.5">
-        <Label htmlFor="preferences-default-view">Default applications view</Label>
-        <Select
-          items={DEFAULT_VIEW_OPTIONS}
-          value={preferences.defaultView}
-          onValueChange={(value) => {
-            if (value === "list" || value === "board") {
-              save({ defaultView: value }, "Default view saved")
-            }
-          }}
-        >
-          <SelectTrigger id="preferences-default-view" className="w-full">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {DEFAULT_VIEW_OPTIONS.map((option) => (
-              <SelectItem key={option.value} value={option.value}>
-                {option.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
-
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-1.5">
           <Label htmlFor="preferences-week-start">Week starts on</Label>

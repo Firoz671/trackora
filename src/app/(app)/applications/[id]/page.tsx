@@ -7,7 +7,7 @@ export const instant = false
 export const metadata: Metadata = {
   title: "Application",
   description:
-    "A read-only preview of a single application. The full detail workspace arrives in Phase III.",
+    "The full story for one application: status history, interviews, notes, and next steps.",
 }
 
 export default async function ApplicationDetailPage({

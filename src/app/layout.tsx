@@ -18,7 +18,11 @@ const geistMono = Geist_Mono({
   display: "swap",
 })
 
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL?.trim() || "http://localhost:3000"
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: {
     default: "Trackora — Your career, in control.",
     template: "%s · Trackora",
@@ -39,12 +43,30 @@ export const metadata: Metadata = {
       "A calm, private workspace for managing job applications, interviews, and career momentum.",
     siteName: "Trackora",
     type: "website",
+    locale: "en_US",
+    url: "/",
+    images: [
+      {
+        url: "/og.png",
+        width: 1200,
+        height: 630,
+        alt: "Trackora — a calm, private workspace for your job search.",
+      },
+    ],
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     title: "Trackora — Your career, in control.",
     description:
       "A calm, private workspace for managing job applications, interviews, and career momentum.",
+    images: [
+      {
+        url: "/og.png",
+        width: 1200,
+        height: 630,
+        alt: "Trackora — a calm, private workspace for your job search.",
+      },
+    ],
   },
   formatDetection: {
     telephone: false,

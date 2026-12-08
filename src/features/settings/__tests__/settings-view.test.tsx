@@ -129,16 +129,6 @@ describe("settings view", () => {
     expect(useTrackora.getState().preferences.theme).toBe("dark")
   })
 
-  it("saves the default applications view preference", async () => {
-    const user = userEvent.setup({ delay: null })
-    renderSettings()
-
-    await user.click(screen.getByLabelText("Default applications view"))
-    await user.click(await screen.findByRole("option", { name: "Board" }))
-
-    expect(useTrackora.getState().preferences.defaultView).toBe("board")
-  })
-
   it("saves the week start preference", async () => {
     const user = userEvent.setup({ delay: null })
     renderSettings()

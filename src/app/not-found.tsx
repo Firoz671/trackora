@@ -20,7 +20,6 @@ export default function NotFound() {
         <Link
           href="/"
           className="mx-auto mb-8 flex w-fit rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
-          aria-label="Trackora dashboard"
         >
           <Brand showTagline />
         </Link>

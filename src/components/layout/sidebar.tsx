@@ -22,7 +22,6 @@ export function Sidebar() {
         <Link
           href="/"
           className="flex items-center rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
-          aria-label="Trackora dashboard"
         >
           <LogoMark className="lg:hidden" />
           <Brand className="hidden lg:flex" showTagline />
@@ -40,7 +39,7 @@ export function Sidebar() {
         <div className="rounded-xl border border-sidebar-border bg-card/80 p-3 shadow-xs">
           <div className="flex items-center gap-2.5">
             <Avatar size="sm" className="bg-primary/10">
-              <AvatarFallback className="bg-primary/10 text-[10px] font-semibold text-primary">
+              <AvatarFallback className="bg-primary/10 text-[10px] font-semibold text-accent-foreground">
                 {getInitials(profile.name, "TR")}
               </AvatarFallback>
             </Avatar>

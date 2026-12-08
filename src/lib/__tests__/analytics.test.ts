@@ -424,6 +424,40 @@ describe("analytics time series", () => {
     })
   })
 
+  it("changes weekly buckets when the week start preference changes", () => {
+    const singleApplication = [
+      makeApplication({
+        id: "week-start",
+        status: "applied",
+        history: statusHistory(["applied"]),
+        appliedAt: "2026-02-09",
+      }),
+    ]
+    const weekStart = new Date(2026, 1, 9, 12)
+
+    const monday = getAnalyticsTimeSeries(
+      singleApplication,
+      [],
+      "all",
+      "week",
+      weekStart,
+      1,
+    )
+    const sunday = getAnalyticsTimeSeries(
+      singleApplication,
+      [],
+      "all",
+      "week",
+      weekStart,
+      0,
+    )
+
+    expect(monday[0]?.date).toBe("2026-02-09")
+    expect(sunday[0]?.date).toBe("2026-02-08")
+    expect(monday.reduce((sum, point) => sum + point.applications, 0)).toBe(1)
+    expect(sunday.reduce((sum, point) => sum + point.applications, 0)).toBe(1)
+  })
+
   it("buckets applications and interviews monthly", () => {
     const series = getAnalyticsTimeSeries(
       applications,

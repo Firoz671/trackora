@@ -73,7 +73,7 @@ export function SettingsView() {
 
             <div className="mt-5 flex items-center gap-3 border-y border-border/70 bg-muted/15 px-5 py-3.5">
               <Avatar size="lg" className="bg-primary/10">
-                <AvatarFallback className="bg-primary/10 text-xs font-semibold text-primary">
+                <AvatarFallback className="bg-primary/10 text-xs font-semibold text-accent-foreground">
                   {getInitials(profile.name, "TR")}
                 </AvatarFallback>
               </Avatar>
